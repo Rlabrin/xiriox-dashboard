@@ -1,12 +1,15 @@
 version: '3.8'
+
 services:
   backend:
     build: ./backend
     container_name: xiriox-dashboard-api
     restart: unless-stopped
     networks:
-      - dashboard-net
-      - xiriox-odoo19_odoo19_network
+      dashboard-net:
+        aliases:
+          - backend
+      xiriox-odoo19_odoo19_network:
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:5001/api/health"]
       interval: 30s

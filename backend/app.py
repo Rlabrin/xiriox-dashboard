@@ -316,10 +316,29 @@ def facturas_por_pagar():
         conn.close()
         
         return jsonify({
-            'cantidad': row[0] if row else 0,
-            'total_pendiente': float(row[1]) if row else 0,
+            'cantidad': row['cantidad'] if row else 0,
+            'total_pendiente': float(row['monto_total']) if row else 0,
             'total_facturado': float(row[2]) if row else 0
         })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/por-facturar')
+def por_facturar():
+    """Ordenes de venta pendientes de facturar"""
+    try:
+        conn = get_db_connection()
+        cur = conn.cursor()
+        cur.execute("""
+            SELECT COUNT(*) as cantidad, COALESCE(SUM(amount_total), 0) as monto_total
+            FROM sale_order
+            WHERE invoice_status = 'to invoice' AND state IN ('sale', 'done')
+        """)
+        row = cur.fetchone()
+        cur.close()
+        conn.close()
+        return jsonify({'cantidad': row['cantidad'] if row else 0, 'monto_total': float(row['monto_total']) if row else 0})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 

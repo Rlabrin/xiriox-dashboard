@@ -54,6 +54,7 @@ function App() {
   const [datosAnuales, setDatosAnuales] = useState([]);
   const [topClientes, setTopClientes] = useState([]);
   const [facturasPorCobrar, setFacturasPorCobrar] = useState({ cantidad: 0, total_pendiente: 0 });
+  const [porFacturar, setPorFacturar] = useState({ cantidad: 0, monto_total: 0 });
   const [showMetrics, setShowMetrics] = useState(false);
 
   const fetchData = async () => {
@@ -63,6 +64,12 @@ function App() {
       const json = await res.json();
       setData(json);
       setLastUpdate(new Date());
+      // Fetch Por Facturar
+      try {
+        const porFacturarRes = await fetch('/api/por-facturar');
+        const porFacturarJson = await porFacturarRes.json();
+        setPorFacturar(porFacturarJson);
+      } catch (err) { console.error('Error fetching por-facturar:', err); }
     } catch (e) { console.error('Error:', e); }
     setLoading(false);
   };
@@ -104,7 +111,7 @@ function App() {
           <KPICard title="Facturas por Cobrar" value={formatCLP(data.facturas?.emitidas?.monto || 0)} subtitle={`${data.facturas?.emitidas?.cantidad || 0} facturas`} icon={FileText} color={COLORS.success} delay={0.1} trend="up" />
           <KPICard title="Facturas en Borrador" value={formatCLP(data.facturas?.borrador?.monto || 0)} subtitle={`${data.facturas?.borrador?.cantidad || 0} pendientes`} icon={FileText} color={COLORS.warning} delay={0.2} />
           <KPICard title="Pipeline CRM" value={formatCLP(data.crm_total || 0)} subtitle={`${data.crm?.length || 0} oportunidades`} icon={TrendingUp} color={COLORS.primary} delay={0.3} trend="up" />
-          <KPICard title="Proyectos Activos" value={data.proyectos_total || 0} subtitle="En todos los estados" icon={FolderKanban} color={COLORS.purple} delay={0.4} />
+          <KPICard title="Por Facturar" value={formatCLP(porFacturar.monto_total || 0)} subtitle={`${porFacturar.cantidad || 0} ordenes pendientes`} icon={FileText} color={COLORS.orange} delay={0.4} />
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: '24px', marginBottom: '32px' }}>
